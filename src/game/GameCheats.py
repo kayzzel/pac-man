@@ -93,11 +93,32 @@ class GameCheats:
         """
         self.__is_clipping = not self.__is_clipping
 
-    def go_next_level(self) -> None:
+    def go_next_level(self) -> bool:
         if self.__game.map_index < len(self.__game.map) - 1:
             self.__game.stop(Game_state.FINISHED_MAP)
+            return True
+        return False
 
-    def go_previous_level(self) -> None:
+    def go_previous_level(self) -> bool:
         if self.__game.map_index > 1:
             self.__game.map_index -= 2
             self.__game.stop(Game_state.FINISHED_MAP)
+            return True
+        return False
+
+    def get_pacman_speed(self) -> int:
+        return int(self.__game.player.speed * 1000)
+
+    def set_pacman_speed(self, speed: int) -> None:
+        if speed < 1 or speed > 100:
+            return
+        self.__game.player.speed = speed / 1000
+
+    def get_ghosts_speed(self) -> int:
+        return int(self.__game.ghosts["CLYDE"].speed * 1000)
+
+    def set_ghosts_speed(self, speed: int) -> None:
+        if speed < 1 or speed > 100:
+            return
+        for ghost in self.__game.ghosts.values():
+            ghost.speed = speed / 1000

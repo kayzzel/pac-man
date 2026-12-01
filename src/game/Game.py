@@ -101,9 +101,8 @@ class Game:
         Put the game in the RUNNING state and wake the parked worker
         thread: the timer and the game only move while running.
         """
-        if (self.state != Game_state.PAUSED):
-            return
-        self.state = Game_state.RUNNING
+        if (self.state == Game_state.PAUSED):
+            self.state = Game_state.RUNNING
         self.game_loop.resume()
 
     def start(self) -> None:
@@ -121,11 +120,7 @@ class Game:
             self.game_loop.reset()
             self.timer = self.game_loop.timer
 
-            if self.__map_finished:
-                self.__map_finished = False
-                self.pause(Game_state.FINISHED_MAP)
-            else:
-                self.pause(Game_state.PAUSED)
+            self.pause(Game_state.PAUSED)
             self.game_loop.run(self)
 
             if self.state == Game_state.LOST:
