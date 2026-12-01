@@ -187,6 +187,12 @@ class Pause_menu(View):
         labels: dict[str, str] = {
             "nb_lives": f"number of lives ({self.game.player.nb_lives})",
             "score": f"score ({self.game.player.score})",
+            "pacman_speed": f"pac-man speed ({
+                self.game.cheats.get_pacman_speed()
+            })",
+            "ghosts_speed": f"ghosts speed ({
+                self.game.cheats.get_ghosts_speed()
+            })",
             "invincible_mode": f"invincible mode ({self.invincible_state})",
             "nowalls_mode": f"pass through walls ({self.clipping_state})"
         }
@@ -196,7 +202,7 @@ class Pause_menu(View):
 
         self.cheat_panel: TextPanel = TextPanel(
             self.left_panel.posx + self.left_panel.w + BORDER_THICK,
-            self.left_panel.posy + self.h // 25,
+            self.left_panel.posy + self.h // 20,
             panel_width // 2,
             (panel_height // 3) * 2,
             list(labels.values()),
@@ -236,7 +242,7 @@ class Pause_menu(View):
             self.cheat_panel.posx + lvl_but_x,
             self.cheat_panel.posy + self.cheat_panel.h + panel_height // 12,
             lvl_but_w,
-            self.cheat_panel.font_size,
+            int(self.cheat_panel.font_size * 1.5),
             {"next level": (self.change_level, 1)}
         )
         lvl_but_x += lvl_but_w + panel_width // 12
@@ -244,7 +250,7 @@ class Pause_menu(View):
             self.cheat_panel.posx + lvl_but_x,
             self.next_lvl_button.y,
             lvl_but_w,
-            self.cheat_panel.font_size,
+            int(self.cheat_panel.font_size * 1.5),
             {"previous level": (self.change_level, -1)}
         )
         self.level_buttons: list[ButtonPanel] = [
@@ -271,6 +277,7 @@ class Pause_menu(View):
 
         """
         Changes the number of lives/points
+        or the speed of the entities
         for the game cheats.
 
         Parameters
@@ -285,6 +292,10 @@ class Pause_menu(View):
             self.global_view.life_icon_init = False
         elif parameter == "score":
             function = self.game.cheats.change_points
+        elif parameter == "pacman_speed":
+            function = self.game.cheats.set_pacman_speed
+        elif parameter == "ghosts_speed":
+            function = self.game.cheats.set_ghosts_speed
         elif (
             parameter not in self.input_boxes.keys()
             or not self.input_boxes[parameter].input.isdigit()
