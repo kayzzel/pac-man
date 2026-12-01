@@ -20,8 +20,8 @@ if TYPE_CHECKING:
 
 
 LIFE_ICON_PATH: str = "assets/icons/pac-man_life_icon.png"
-COUNTDOWN_TIME: int = 60
-LVL_SHOW_TIME: int = 100
+COUNTDOWN_TIME: int = 40
+LVL_SHOW_TIME: int = 60
 
 MIDDLE_LINE_THICKNESS: int = 10
 MIDDLE_LINE_COLOR: pr.Color = pr.MAROON

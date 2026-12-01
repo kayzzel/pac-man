@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 
 CHEAT_PASSWORD: str = "password"
-PASSWORD_MSG_TIME: int = 120
+PASSWORD_MSG_TIME: int = 40
 
 BORDER_THICK: int = 5
 BORDER_COLOR: pr.Color = pr.DARKBLUE
@@ -196,9 +196,9 @@ class Pause_menu(View):
 
         self.cheat_panel: TextPanel = TextPanel(
             self.left_panel.posx + self.left_panel.w + BORDER_THICK,
-            -2,
+            self.left_panel.posy + self.h // 25,
             panel_width // 2,
-            panel_height,
+            (panel_height // 3) * 2,
             list(labels.values()),
             (0, 2, 0.1),
             panel_width // 12
@@ -228,9 +228,44 @@ class Pause_menu(View):
                 "nowalls_mode": self.clipping_state
             }.items()
         }
+        lvl_but_w: int = panel_width // 5
+        lvl_but_x: int = (panel_width - panel_width // 6 - (
+            lvl_but_w * 2 + panel_width // 12
+        )) // 2
+        self.next_lvl_button: ButtonPanel = ButtonPanel(
+            self.cheat_panel.posx + lvl_but_x,
+            self.cheat_panel.posy + self.cheat_panel.h + panel_height // 12,
+            lvl_but_w,
+            self.cheat_panel.font_size,
+            {"next level": (self.change_level, 1)}
+        )
+        lvl_but_x += lvl_but_w + panel_width // 12
+        self.prev_lvl_button: ButtonPanel = ButtonPanel(
+            self.cheat_panel.posx + lvl_but_x,
+            self.next_lvl_button.y,
+            lvl_but_w,
+            self.cheat_panel.font_size,
+            {"previous level": (self.change_level, -1)}
+        )
+        self.level_buttons: list[ButtonPanel] = [
+            self.next_lvl_button,
+            self.prev_lvl_button
+        ]
         self.widgets.append(self.cheat_panel)
         self.widgets += list(self.input_boxes.values())
         self.widgets += list(self.onoff_buttons.values())
+        self.widgets += self.level_buttons
+
+    def change_level(self, direction: int = 0) -> None:
+
+        """
+        Changes the current level, either going forward or backwards.
+
+        Parameters
+        ----------
+        direction: int
+            -1 if going back to the previous level, 1 if going to the next one.
+        """
 
     def change_parameter(self, parameter: str) -> None:
 
@@ -415,6 +450,8 @@ class Pause_menu(View):
                 input_box.display_widget()
             for button in self.onoff_buttons.values():
                 button.display_widget()
+            for lvl_but in self.level_buttons:
+                lvl_but.display_widget()
 
         else:
 
