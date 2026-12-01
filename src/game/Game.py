@@ -101,6 +101,8 @@ class Game:
         Put the game in the RUNNING state and wake the parked worker
         thread: the timer and the game only move while running.
         """
+        if (self.state != Game_state.PAUSED):
+            return
         self.state = Game_state.RUNNING
         self.game_loop.resume()
 

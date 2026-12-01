@@ -1,4 +1,6 @@
 from typing import TYPE_CHECKING
+
+from src.utils.enum_utils import Game_state
 if TYPE_CHECKING:
     from .Game import Game   # only imported by type checkers, not at runtime
 
@@ -90,3 +92,12 @@ class GameCheats:
         Turn the clipping cheat on if it is off, and off if it is on.
         """
         self.__is_clipping = not self.__is_clipping
+
+    def go_next_level(self) -> None:
+        if self.__game.map_index < len(self.__game.map) - 1:
+            self.__game.stop(Game_state.FINISHED_MAP)
+
+    def go_previous_level(self) -> None:
+        if self.__game.map_index > 1:
+            self.__game.map_index -= 2
+            self.__game.stop(Game_state.FINISHED_MAP)
