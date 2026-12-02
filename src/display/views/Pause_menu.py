@@ -273,6 +273,11 @@ class Pause_menu(View):
             -1 if going back to the previous level, 1 if going to the next one.
         """
 
+        if direction == -1:
+            self.game.cheats.go_to_previous_level()
+        elif direction == 1:
+            self.game.cheats.go_to_next_level()
+
     def change_parameter(self, parameter: str) -> None:
 
         """
