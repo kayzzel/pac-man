@@ -95,14 +95,7 @@ class GameCheats:
 
     def go_next_level(self) -> bool:
         if self.__game.map_index < len(self.__game.map) - 1:
-            self.__game.stop(Game_state.FINISHED_MAP)
-            return True
-        return False
-
-    def go_previous_level(self) -> bool:
-        if self.__game.map_index > 1:
-            self.__game.map_index -= 2
-            self.__game.stop(Game_state.FINISHED_MAP)
+            self.__game.map[self.__game.map_index].collectible_count = 0
             return True
         return False
 
