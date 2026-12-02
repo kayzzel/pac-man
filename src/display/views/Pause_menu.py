@@ -236,54 +236,31 @@ class Pause_menu(View):
         }
         lvl_but_w: int = panel_width // 5
         lvl_but_x: int = (panel_width - panel_width // 6 - (
-            lvl_but_w * 2 + panel_width // 12
+            lvl_but_w + panel_width // 12
         )) // 2
         self.next_lvl_button: ButtonPanel = ButtonPanel(
             self.cheat_panel.posx + lvl_but_x,
             self.cheat_panel.posy + self.cheat_panel.h + panel_height // 12,
             lvl_but_w,
             int(self.cheat_panel.font_size * 1.5),
-            {"next level": (self.change_level, 1)}
+            {"next level": (self.change_level, None)}
         )
-        lvl_but_x += lvl_but_w + panel_width // 12
-        self.prev_lvl_button: ButtonPanel = ButtonPanel(
-            self.cheat_panel.posx + lvl_but_x,
-            self.next_lvl_button.y,
-            lvl_but_w,
-            int(self.cheat_panel.font_size * 1.5),
-            {"previous level": (self.change_level, -1)}
-        )
-        self.level_buttons: list[ButtonPanel] = [
-            self.next_lvl_button,
-            self.prev_lvl_button
-        ]
         self.widgets.append(self.cheat_panel)
         self.widgets += list(self.input_boxes.values())
         self.widgets += list(self.onoff_buttons.values())
-        self.widgets += self.level_buttons
+        self.widgets.append(self.next_lvl_button)
 
-    def change_level(self, direction: int = 0) -> None:
+    def change_level(self) -> None:
 
         """
-        Changes the current level, either going forward or backwards.
-
-        Parameters
-        ----------
-        direction: int
-            -1 if going back to the previous level, 1 if going to the next one.
+        Goes to the next level.
         """
 
-        if direction == -1:
-            return
-        elif direction == 1:
-            if not self.game.cheats.go_next_level():
-                return
-        else:
+        if not self.game.cheats.go_next_level():
             return
 
-        self.global_view.reset_game()
+        self.global_view.map_renderer.end_loop_counter = 3
         self.global_view.pause_or_resume()
-        self.global_view._update(True)
 
     def change_parameter(self, parameter: str) -> None:
 
@@ -473,8 +450,7 @@ class Pause_menu(View):
                 input_box.display_widget()
             for button in self.onoff_buttons.values():
                 button.display_widget()
-            for lvl_but in self.level_buttons:
-                lvl_but.display_widget()
+            self.next_lvl_button.display_widget()
 
         else:
 
