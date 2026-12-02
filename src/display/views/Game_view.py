@@ -491,7 +491,10 @@ class Game_view(View):
             return
 
         if self.game.state == Game_state.FINISHED_MAP and self.game_start:
-            if self.map_renderer.end_loop_counter >= 3 or self.map_renderer.check_over():
+            if (
+                self.map_renderer.end_loop_counter >= 3
+                or self.map_renderer.check_over()
+            ):
                 self.reset_game()
             else:
                 return

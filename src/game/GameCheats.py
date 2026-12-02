@@ -1,6 +1,5 @@
 from typing import TYPE_CHECKING
 
-from src.utils.enum_utils import Game_state
 if TYPE_CHECKING:
     from .Game import Game   # only imported by type checkers, not at runtime
 
