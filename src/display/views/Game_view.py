@@ -482,6 +482,7 @@ class Game_view(View):
                 Game_state.DIED,
                 Game_state.FINISHED_MAP
             ]
+            and self.game_start
         ):
             self.pause_or_resume()
 

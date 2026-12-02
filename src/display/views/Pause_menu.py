@@ -274,9 +274,15 @@ class Pause_menu(View):
         """
 
         if direction == -1:
-            self.game.cheats.go_to_previous_level()
+            if not self.game.cheats.go_previous_level():
+                return
         elif direction == 1:
-            self.game.cheats.go_to_next_level()
+            if not self.game.cheats.go_next_level():
+                return
+        else:
+            return
+
+        self.global_view.pause_or_resume()
 
     def change_parameter(self, parameter: str) -> None:
 
