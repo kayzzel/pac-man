@@ -187,12 +187,12 @@ class Pause_menu(View):
         labels: dict[str, str] = {
             "nb_lives": f"number of lives ({self.game.player.nb_lives})",
             "score": f"score ({self.game.player.score})",
-            "pacman_speed": f"pac-man speed ({
-                self.game.cheats.get_pacman_speed()
-            })",
-            "ghosts_speed": f"ghosts speed ({
-                self.game.cheats.get_ghosts_speed()
-            })",
+            "pacman_speed": (
+                f"pac-man speed ({self.game.cheats.get_pacman_speed()})"
+            ),
+            "ghosts_speed": (
+                f"ghosts speed ({self.game.cheats.get_ghosts_speed()})"
+            ),
             "invincible_mode": f"invincible mode ({self.invincible_state})",
             "nowalls_mode": f"pass through walls ({self.clipping_state})"
         }
