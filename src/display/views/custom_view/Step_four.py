@@ -48,6 +48,19 @@ class Step_four(Step_three):
             "Place the Ghosts spawn and scatter points (spawn first)"
         )
 
+    def go_back(self) -> None:
+
+        """
+        Goes back to the previous step,
+        resets the Ghosts' spawn and scatter points.
+        """
+
+        for gh_sp in self.map.ghost_spawn_set.keys():
+            self.map.ghost_spawn_set[gh_sp] = False
+        for gh_sc in self.map.ghost_scatter_set.keys():
+            self.map.ghost_scatter_set[gh_sc] = False
+        super(Step_three, self).go_back()
+
     def activate_sprite(self, spr_name: str) -> None:
 
         """

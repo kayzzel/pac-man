@@ -115,7 +115,7 @@ class Game:
         """
         for _ in self.map:
 
-            self.start_position()
+            # self.start_position()
             self.game_loop.reset()
             self.timer = self.game_loop.timer
 

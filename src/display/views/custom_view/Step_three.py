@@ -182,6 +182,17 @@ class Step_three(Custom_step):
             self.map_y + self.cell_size * y
         )
 
+    def go_back(self) -> None:
+
+        """
+        Goes back to the previous step,
+        resets Pacman and the collectibles.
+        """
+
+        self.map.pacman_spawn_set = False
+        self.map.reset_collectibles()
+        super().go_back()
+
     def activate_sprite(self, spr_name: str) -> None:
 
         """

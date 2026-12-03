@@ -117,6 +117,7 @@ class Game_view(View):
                 return
 
             self.game_start = True
+            self.game.start_position()
             self.game.resume()
             self._update(True)
             return
