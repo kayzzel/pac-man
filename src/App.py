@@ -172,8 +172,8 @@ class App:
             self.__current_view._unload_images()
 
         self.__current_view = prev
-        if prev:
-            prev._update(True)
+        if self.__current_view:
+            self.__current_view._update(True)
 
     def change_view(self, view: View | str) -> None:
         """
@@ -201,7 +201,6 @@ class App:
         Opens the window, loads the font, builds the main menu and
         runs the app until the window is closed.
         """
-        # pr.set_config_flags(pr.FLAG_WINDOW_RESIZABLE)
         pr.set_trace_log_level(tr_log_lvl.LOG_ERROR)
         pr.init_window(1920, 1080, "Pac-Man")
         pr.toggle_fullscreen()
