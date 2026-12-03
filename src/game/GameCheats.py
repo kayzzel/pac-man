@@ -93,23 +93,64 @@ class GameCheats:
         self.__is_clipping = not self.__is_clipping
 
     def go_next_level(self) -> bool:
+        """
+            Description:
+        End the current level as if it had been cleared, so the
+        game moves on to the next one.
+
+            Returns value:
+        return True when a level remains and was skipped to,
+        False on the last level where nothing is changed
+        """
         if self.__game.map_index < len(self.__game.map) - 1:
             self.__game.map[self.__game.map_index].collectible_count = 0
             return True
         return False
 
     def get_pacman_speed(self) -> int:
+        """
+            Description:
+        Give Pac-Man's speed.
+
+            Returns value:
+        return the speed of Pac-Man, in thousandths of a cell per
+        tick
+        """
         return int(self.__game.player.speed * 1000)
 
     def set_pacman_speed(self, speed: int) -> None:
+        """
+            Description:
+        Set Pac-Man's speed, ignoring any value outside the 1-100
+        range.
+
+            Parameters:
+        speed -> the wanted speed, in thousandths of a cell per tick
+        """
         if speed < 1 or speed > 100:
             return
         self.__game.player.speed = speed / 1000
 
     def get_ghosts_speed(self) -> int:
+        """
+            Description:
+        Give the ghosts' speed, read from Clyde since the four
+        ghosts always share the same one.
+
+            Returns value:
+        return the ghosts' speed, in thousandths of a cell per tick
+        """
         return int(self.__game.ghosts["CLYDE"].speed * 1000)
 
     def set_ghosts_speed(self, speed: int) -> None:
+        """
+            Description:
+        Set the speed of the four ghosts at once, ignoring any
+        value outside the 1-100 range.
+
+            Parameters:
+        speed -> the wanted speed, in thousandths of a cell per tick
+        """
         if speed < 1 or speed > 100:
             return
         for ghost in self.__game.ghosts.values():
