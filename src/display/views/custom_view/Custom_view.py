@@ -72,6 +72,7 @@ class Custom_view(View):
             Step_seven
         ]
         self.steps_completed: list[Custom_step] = []
+        self.saved_levels: dict[int, Map_custom] = {}
         self.sprites_set: list[tuple[Icon, Cell]] = []
 
         self.cur_step_index: int = 0
@@ -86,6 +87,8 @@ class Custom_view(View):
         when the user wants to create a new map.
         """
 
+        if not self.save_level():
+            return
         self.steps_completed.append(self.cur_step)
         self._unload_images()
         self.steps_completed = []
@@ -141,6 +144,44 @@ class Custom_view(View):
             if not step.is_freed:
                 step._unload_images()
         self.is_freed = True
+
+    def save_level(self) -> bool:
+
+        """
+        Saves the current custom level (map)
+        inside a set of unique ids to avoid re-saving
+        the same map as another level.
+
+        Returns
+        -------
+        bool:
+            True if the level saving was successful, False otherwise.
+        """
+
+        if id(self.current_map) in self.saved_levels.keys():
+            self.saved_levels[id(self.current_map)] = self.current_map
+            return True
+
+        if not self.maps.check_add_map(self.current_map):
+            self.cur_step.show_message = (
+                "A problem occured while adding the current map."
+            )
+            return False
+
+        self.saved_levels[id(self.current_map)] = self.current_map
+        return True
+
+    def save_all_levels(self) -> None:
+
+        """
+        Adds and saves all the custom levels as json files.
+        """
+
+        for saved_lvl in self.saved_levels.values():
+            self.maps.add_map(saved_lvl)
+
+        self.maps.save_maps()
+        self.step_forward()
 
     def launch_game(self, map_name: str) -> None:
 

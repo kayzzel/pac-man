@@ -20,8 +20,8 @@ if TYPE_CHECKING:
 
 
 LIFE_ICON_PATH: str = "assets/icons/pac-man_life_icon.png"
-COUNTDOWN_TIME: int = 60
-LVL_SHOW_TIME: int = 100
+COUNTDOWN_TIME: int = 40
+LVL_SHOW_TIME: int = 60
 
 MIDDLE_LINE_THICKNESS: int = 10
 MIDDLE_LINE_COLOR: pr.Color = pr.MAROON
@@ -117,6 +117,7 @@ class Game_view(View):
                 return
 
             self.game_start = True
+            self.game.start_position()
             self.game.resume()
             self._update(True)
             return
@@ -404,6 +405,7 @@ class Game_view(View):
 
         if self.show_as_modal:
             self.game.pause()
+            self.modal_view._update(True)
             if not self.modal_view.show_cheat_panel:
                 self.modal_view.reset_input()
         else:
@@ -476,13 +478,24 @@ class Game_view(View):
         if (
             pr.is_key_pressed(kek.KEY_ESCAPE)
             and self.game.state not in [
-                Game_state.WON, Game_state.LOST, Game_state.DIED
+                Game_state.WON,
+                Game_state.LOST,
+                Game_state.DIED,
+                Game_state.FINISHED_MAP
             ]
+            and self.game_start
         ):
             self.pause_or_resume()
 
+        if not self.game_start:
+            self._update_countdown()
+            return
+
         if self.game.state == Game_state.FINISHED_MAP and self.game_start:
-            if self.map_renderer.check_over():
+            if (
+                self.map_renderer.end_loop_counter >= 3
+                or self.map_renderer.check_over()
+            ):
                 self.reset_game()
             else:
                 return
@@ -491,10 +504,6 @@ class Game_view(View):
             state: bool = self.game.state == Game_state.WON
             if self.map_renderer.check_over():
                 self.exit_game(Endgame_view(self.app, self.game, state))
-            return
-
-        if not self.game_start:
-            self._update_countdown()
             return
 
         if not forced:

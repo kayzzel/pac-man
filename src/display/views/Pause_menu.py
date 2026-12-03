@@ -19,13 +19,13 @@ if TYPE_CHECKING:
 
 
 CHEAT_PASSWORD: str = "password"
-PASSWORD_MSG_TIME: int = 120
+PASSWORD_MSG_TIME: int = 40
 
 BORDER_THICK: int = 5
 BORDER_COLOR: pr.Color = pr.DARKBLUE
 
-LOCK_CLOSED_PATH: str = "assets/icons/lock_closed.jpg"
-LOCK_OPEN_PATH: str = "assets/icons/lock_open.jpg"
+LOCK_CLOSED_PATH: str = "assets/icons/lock_closed.png"
+LOCK_OPEN_PATH: str = "assets/icons/lock_open.png"
 
 
 class Pause_menu(View):
@@ -187,6 +187,12 @@ class Pause_menu(View):
         labels: dict[str, str] = {
             "nb_lives": f"number of lives ({self.game.player.nb_lives})",
             "score": f"score ({self.game.player.score})",
+            "pacman_speed": (
+                f"pac-man speed ({self.game.cheats.get_pacman_speed()})"
+            ),
+            "ghosts_speed": (
+                f"ghosts speed ({self.game.cheats.get_ghosts_speed()})"
+            ),
             "invincible_mode": f"invincible mode ({self.invincible_state})",
             "nowalls_mode": f"pass through walls ({self.clipping_state})"
         }
@@ -196,9 +202,9 @@ class Pause_menu(View):
 
         self.cheat_panel: TextPanel = TextPanel(
             self.left_panel.posx + self.left_panel.w + BORDER_THICK,
-            -2,
+            self.left_panel.posy + self.h // 20,
             panel_width // 2,
-            panel_height,
+            (panel_height // 3) * 2,
             list(labels.values()),
             (0, 2, 0.1),
             panel_width // 12
@@ -228,14 +234,39 @@ class Pause_menu(View):
                 "nowalls_mode": self.clipping_state
             }.items()
         }
+        lvl_but_w: int = panel_width // 5
+        lvl_but_x: int = (panel_width - panel_width // 6 - (
+            lvl_but_w + panel_width // 12
+        )) // 2
+        self.next_lvl_button: ButtonPanel = ButtonPanel(
+            self.cheat_panel.posx + lvl_but_x,
+            self.cheat_panel.posy + self.cheat_panel.h + panel_height // 12,
+            lvl_but_w,
+            int(self.cheat_panel.font_size * 1.5),
+            {"next level": (self.change_level, None)}
+        )
         self.widgets.append(self.cheat_panel)
         self.widgets += list(self.input_boxes.values())
         self.widgets += list(self.onoff_buttons.values())
+        self.widgets.append(self.next_lvl_button)
+
+    def change_level(self) -> None:
+
+        """
+        Goes to the next level.
+        """
+
+        if not self.game.cheats.go_next_level():
+            return
+
+        self.global_view.map_renderer.end_loop_counter = 3
+        self.global_view.pause_or_resume()
 
     def change_parameter(self, parameter: str) -> None:
 
         """
         Changes the number of lives/points
+        or the speed of the entities
         for the game cheats.
 
         Parameters
@@ -244,18 +275,39 @@ class Pause_menu(View):
             The parameter to add/remove (lives or score).
         """
 
+        try:
+            int(self.input_boxes[parameter].input)
+        except ValueError:
+            self.input_boxes[parameter].enter_input = False
+            self.input_boxes[parameter].input = ""
+            return
+
         function: Callable[..., Any]
+
         if parameter == "nb_lives":
             function = self.game.cheats.change_lives
             self.global_view.life_icon_init = False
+
         elif parameter == "score":
             function = self.game.cheats.change_points
+
+        elif parameter == "pacman_speed":
+            function = self.game.cheats.set_pacman_speed
+
+        elif parameter == "ghosts_speed":
+            function = self.game.cheats.set_ghosts_speed
+
         elif (
             parameter not in self.input_boxes.keys()
             or not self.input_boxes[parameter].input.isdigit()
         ):
             return
+
         function(int(self.input_boxes[parameter].input))
+
+        self.input_boxes[parameter].enter_input = False
+        self.input_boxes[parameter].input = ""
+
         self._update_cheat_panel()
 
     def change_onoff(self, parameter: str) -> None:
@@ -415,6 +467,7 @@ class Pause_menu(View):
                 input_box.display_widget()
             for button in self.onoff_buttons.values():
                 button.display_widget()
+            self.next_lvl_button.display_widget()
 
         else:
 

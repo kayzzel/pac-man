@@ -92,8 +92,6 @@ class Step_zero(Custom_step):
             str,
             tuple[Callable[..., Any], Any]
         ] = {
-            load_label: (lambda: 0, None)
-        } | {
             map_name: (self.get_attr("launch_game"), map_name)
             for map_name in self.map_n
         }
@@ -102,7 +100,8 @@ class Step_zero(Custom_step):
             self.title.y + self.title.font_size + self.h // 15,
             self.w // 4,
             self.h // 15,
-            dropdown_buttons
+            dropdown_buttons,
+            load_label
         )
         self.widgets.append(self.map_dropdown)
 

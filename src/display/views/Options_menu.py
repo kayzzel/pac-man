@@ -69,6 +69,7 @@ class Options_menu(View):
         """
 
         Text._load_font(font)
+        self.font_dropdown._update_main_panel(font)
         self._update(True)
 
     def change_resolution(self, res: str) -> None:
@@ -83,7 +84,7 @@ class Options_menu(View):
             The new resolution of the game's window.
         """
 
-        if res == "fullscreen":
+        if res == "fullscreen" and not pr.is_window_fullscreen():
             pr.toggle_fullscreen()
 
         elif res == "1080p" or res == "720p":
@@ -101,6 +102,11 @@ class Options_menu(View):
 
             pr.set_window_size(width, height)
 
+        else:
+            return
+
+        self.app.display_config.cur_res = res
+        self.res_dropdown._update_main_panel(res)
         self._update(True)
 
     def change_texture_pack(self, new_pack: str) -> None:
@@ -118,6 +124,7 @@ class Options_menu(View):
             return
 
         self.app.display_config.texture_pack = TEXTURES_PACK[new_pack]
+        self.txt_dropdown._update_main_panel(new_pack)
         self._update(True)
 
     def get_key_equivalent(self, keybind: kek) -> str:
@@ -224,8 +231,6 @@ class Options_menu(View):
             str,
             tuple[Callable[..., Any], Any]
         ] = {
-            "Screen dimensions": (lambda: 0, None)
-        } | {
             res: (self.change_resolution, res)
             for res in ["fullscreen", "1080p", "720p"]
         }
@@ -236,8 +241,10 @@ class Options_menu(View):
             self.graphics_title.lowerbound + self.h // 25,
             res_w,
             self.graphics_title.font_size,
-            res_buttons
+            res_buttons,
+            self.app.display_config.cur_res
         )
+
         self.widgets += [
             self.graphics_title,
             self.res_dropdown
@@ -283,8 +290,6 @@ class Options_menu(View):
             str,
             tuple[Callable[..., Any], Any]
         ] = {
-            f"Select font (current: {Text.current_font})": (lambda: 0, None)
-        } | {
             font: (self.change_font, font)
             for font in Text.fonts.keys()
         }
@@ -295,7 +300,8 @@ class Options_menu(View):
             self.font_title.lowerbound + self.h // 25,
             font_drdw_w,
             self.font_title.font_size,
-            font_buttons
+            font_buttons,
+            Text.current_font
         )
 
     def _update_texture_pack(self) -> None:
@@ -327,8 +333,6 @@ class Options_menu(View):
             str,
             tuple[Callable[..., Any], Any]
         ] = {
-            f"Select texture pack (current: {current_pack})": (lambda: 0, None)
-        } | {
             pack: (self.change_texture_pack, pack)
             for pack in TEXTURES_PACK.keys()
         }
@@ -339,7 +343,8 @@ class Options_menu(View):
             self.texture_title.lowerbound + self.h // 25,
             text_drdw_w,
             self.texture_title.font_size,
-            texture_buttons
+            texture_buttons,
+            current_pack
         )
 
         self.preview_label: Text = Text(

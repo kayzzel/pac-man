@@ -36,14 +36,27 @@ class View(ABC):
 
         self.app: "App" = app
         self.is_freed: bool = True
-        self.outline: tuple[int, int, int, int] = (
+        self.show_outline: bool = True
+        self._update(True)
+
+    @property
+    def outline(self) -> tuple[int, int, int, int]:
+
+        """
+        A generic property that defines the outline of the view (border).
+
+        Returns
+        -------
+        tuple[int, int, int, int]
+            Respectively the x, y, width and height of the border.
+        """
+
+        return ((
             BORDER_PADDING,
             BORDER_PADDING,
             self.w - BORDER_PADDING * 2,
             self.h - BORDER_PADDING * 2
-        )
-        self.show_outline: bool = True
-        self._update(True)
+        ))
 
     def _unload_images(self) -> None:
 

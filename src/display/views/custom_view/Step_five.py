@@ -40,13 +40,8 @@ class Step_five(Custom_step):
         adding the current custom map to the collection of maps.
         """
 
-        if not self.maps.add_map(self.map):
-            self.show_message = (
-                "A problem occured while adding the current map."
-            )
-            return
-
-        super().go_next()
+        if self.get_attr("save_level")():
+            super().go_next()
 
     def reset(self) -> None:
 
@@ -55,12 +50,6 @@ class Step_five(Custom_step):
         but instead resets the whole custom creation cycle
         to create a new map.
         """
-
-        if not self.maps.add_map(self.map):
-            self.show_message = (
-                "A problem occured while adding the current map."
-            )
-            return
 
         self.get_attr("reset_steps")()
 
