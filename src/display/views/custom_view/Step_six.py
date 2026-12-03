@@ -121,7 +121,7 @@ class Step_six(Custom_step):
         saving the custom map's layout and information.
         """
 
-        self.maps.save_maps()
+        self.get_attr("save_all_levels")()
         super().go_next()
 
     def go_back(self) -> None:

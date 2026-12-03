@@ -138,7 +138,7 @@ class Map_custom:
         self.__reset()
         return True
 
-    def __reset_collectibles(self) -> None:
+    def reset_collectibles(self) -> None:
         """
             Description:
         Remove every collectible from the map: their reachability
@@ -249,7 +249,7 @@ class Map_custom:
 
         if self.walls_set:
             self.walls_set = False
-            self.__reset_collectibles()
+            self.reset_collectibles()
 
         self.pacman_spawn_set = False
         for key in self.ghost_spawn_set.keys():
@@ -302,7 +302,7 @@ class Map_custom:
         if all(self.__map.cells[y][x].walls.values()):
             return False
 
-        self.__reset_collectibles()
+        self.reset_collectibles()
         for key in self.ghost_spawn_set.keys():
             self.ghost_spawn_set[key] = False
         for key in self.ghost_scatter_set.keys():
@@ -504,11 +504,12 @@ class Maps_custom:
         self.name_set = True
         return True
 
-    def add_map(self, new_map: Map_custom) -> bool:
+    def check_add_map(self, new_map: Map_custom) -> bool:
         """
-        Adds one finished map to the set: the wall is validated and
-        every step (walls, pacman spawn, collectibles, 4 ghost spawns
-        and scatters) must be done before the map can join the set.
+        Checks if a finished map can be added to the set:
+        the wall is validated and every step
+        (walls, pacman spawn, collectibles, 4 ghost spawns and scatters)
+        must be done before the map can join the set.
         """
         if not new_map.walls_set:
             return False
@@ -521,8 +522,18 @@ class Maps_custom:
         if new_map.map.collectible_count == 0:
             return False
 
-        self.__maps.append(new_map)
         return True
+
+    def add_map(self, new_map: Map_custom) -> bool:
+        """
+        Adds one finished map to the set: the wall is validated and
+        every step (walls, pacman spawn, collectibles, 4 ghost spawns
+        and scatters) must be done before the map can join the set.
+        """
+        if self.check_add_map(new_map):
+            self.__maps.append(new_map)
+            return True
+        return False
 
     def save_maps(self) -> str | None:
         """
