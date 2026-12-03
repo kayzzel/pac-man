@@ -93,7 +93,7 @@ class Dropdown(Widget):
             self.posy,
             self.w - self.arrow_size - self.arrow_pad * 2,
             self.h,
-            {main_label: (self.invert_show, None)},
+            {self.main_label: (self.invert_show, None)},
             (0, 0, 0),
             0,
             (pr.BLANK, pr.DARKGRAY),
