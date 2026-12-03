@@ -172,8 +172,8 @@ class App:
             self.__current_view._unload_images()
 
         self.__current_view = prev
-        if prev:
-            prev._update(True)
+        if self.__current_view:
+            self.__current_view._update(True)
 
     def change_view(self, view: View | str) -> None:
         """
