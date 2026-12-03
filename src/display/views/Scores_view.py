@@ -98,6 +98,7 @@ class Scores_view(View):
             self.scores += [" " for _ in range(10 - len(self.scores))]
         if self.init_scores:
             self.map_dropdown.invert_show()
+            self.map_dropdown._update_main_panel(self.map_scores.map_name)
             self._update(True)
 
     def _update_buttons(self) -> None:
@@ -108,14 +109,12 @@ class Scores_view(View):
         """
 
         back_label: str = "back <-|"
-        load_label: str = "Select a map"
         button_h: int = self.h // 20
         button_pad: int = button_h - button_h // 5
 
         back_w: int = (
             Text.measure_text(back_label, button_h)
         ) + button_pad
-        load_w: int = self.w // 5
 
         self.back_button: ButtonPanel = ButtonPanel(
             self.w - back_w - self.w // 30,
@@ -130,17 +129,16 @@ class Scores_view(View):
             str,
             tuple[Callable[..., Any], Any]
         ] = {
-            load_label: (lambda: 0, None)
-        } | {
             map_name: (self.load_new_scores, (map_name, self.app.map_folder))
             for map_name in ["mandatory", "arcade"] + self.maps
         }
         self.map_dropdown: Dropdown = Dropdown(
             -2,
             self.title.y + self.title.font_size + self.h // 25,
-            load_w,
+            self.w // 5,
             button_h,
-            dropdown_buttons
+            dropdown_buttons,
+            self.map_scores.map_name
         )
 
     def _update_scores(self) -> None:

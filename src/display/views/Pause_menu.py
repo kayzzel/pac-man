@@ -24,8 +24,8 @@ PASSWORD_MSG_TIME: int = 40
 BORDER_THICK: int = 5
 BORDER_COLOR: pr.Color = pr.DARKBLUE
 
-LOCK_CLOSED_PATH: str = "assets/icons/lock_closed.jpg"
-LOCK_OPEN_PATH: str = "assets/icons/lock_open.jpg"
+LOCK_CLOSED_PATH: str = "assets/icons/lock_closed.png"
+LOCK_OPEN_PATH: str = "assets/icons/lock_open.png"
 
 
 class Pause_menu(View):
