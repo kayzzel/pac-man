@@ -275,22 +275,39 @@ class Pause_menu(View):
             The parameter to add/remove (lives or score).
         """
 
+        try:
+            int(self.input_boxes[parameter].input)
+        except ValueError:
+            self.input_boxes[parameter].enter_input = False
+            self.input_boxes[parameter].input = ""
+            return
+
         function: Callable[..., Any]
+
         if parameter == "nb_lives":
             function = self.game.cheats.change_lives
             self.global_view.life_icon_init = False
+
         elif parameter == "score":
             function = self.game.cheats.change_points
+
         elif parameter == "pacman_speed":
             function = self.game.cheats.set_pacman_speed
+
         elif parameter == "ghosts_speed":
             function = self.game.cheats.set_ghosts_speed
+
         elif (
             parameter not in self.input_boxes.keys()
             or not self.input_boxes[parameter].input.isdigit()
         ):
             return
+
         function(int(self.input_boxes[parameter].input))
+
+        self.input_boxes[parameter].enter_input = False
+        self.input_boxes[parameter].input = ""
+
         self._update_cheat_panel()
 
     def change_onoff(self, parameter: str) -> None:
