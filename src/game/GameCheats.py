@@ -74,7 +74,7 @@ class GameCheats:
         if self.__game.player.score + points < 0:
             self.__game.player.score = 0
             return
-        if self.__game.player.nb_lives + points > 2147483647:
+        if self.__game.player.score + points > 2147483647:
             self.__game.player.score = 2147483647
             return
         self.__game.player.score += points
