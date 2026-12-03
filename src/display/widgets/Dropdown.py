@@ -26,6 +26,7 @@ class Dropdown(Widget):
         width: int,
         height: int,
         buttons: dict[str, tuple[Callable[..., Any], Any]],
+        main_label: str = "",
         max_show: int = 5
     ) -> None:
 
@@ -45,6 +46,8 @@ class Dropdown(Widget):
         buttons: dict[str, tuple[Callable, Any]]
             A dictionary containing the buttons' labels
             and the actions (function + arguments) associated with them.
+        main_label: str (default "")
+            The title of the dropdown (always shown).
         max_show: int (default 5)
             The number of buttons to show in the slide
             when the dropdown is activated.
@@ -61,49 +64,48 @@ class Dropdown(Widget):
         self.arrow_pad: int = self.arrow_size // 3
         self.arrow_icon_path: str = ARROW_DOWN_PATH
 
-        self._init_main_panel()
+        self._update_main_panel(main_label)
+
+        self.nb_buttons: int = len(self.buttons.values())
+        self.max_show = min(self.max_show, self.nb_buttons)
+        self.button_range: tuple[int, int] = (0, self.max_show - 1)
+
         self._init_icons()
 
-    def _init_main_panel(self) -> None:
+    def _update_main_panel(self, main_label: str) -> None:
 
         """
-        Initializes the main label of the dropdown,
+        Builds the main label of the dropdown,
         the one shown at the top that indicates what it's for.
+
+        Parameters
+        ----------
+        main_label: str
+            The main title of the dropdown.
         """
 
-        if not self.buttons:
-            return
-
-        self.main_button: dict[str, tuple[Callable[..., Any], Any]] = {
-            label: action
-            for i, (label, action) in enumerate(self.buttons.items())
-            if i == 0
-        }
+        self.main_label: str = main_label
+        if not main_label:
+            self.main_label = "Select an option"
 
         self.main_panel: ButtonPanel = ButtonPanel(
             self.posx,
             self.posy,
             self.w - self.arrow_size - self.arrow_pad * 2,
             self.h,
-            self.main_button,
+            {main_label: (self.invert_show, None)},
             (0, 0, 0),
             0,
             (pr.BLANK, pr.DARKGRAY),
             (pr.LIGHTGRAY, pr.LIGHTGRAY)
         )
 
-        self.main_label: str = [k for k in self.main_button.keys()][0]
         self.main_panel.buttons[self.main_label].x += (
             self.w
             - Text.measure_text(self.main_label, self.main_panel.font_size)
             - self.arrow_size - self.arrow_pad * 2
         ) // 2 + self.arrow_pad
         self.main_panel.w = self.w
-
-        self.buttons.pop(self.main_label)
-        self.nb_buttons: int = len(self.buttons.values())
-        self.max_show = min(self.max_show, self.nb_buttons)
-        self.button_range: tuple[int, int] = (0, self.max_show - 1)
 
     def invert_show(self) -> None:
 

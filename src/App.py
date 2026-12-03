@@ -3,6 +3,8 @@ import pyray as pr
 from pathlib import Path
 from sys import stderr
 
+from pyray import get_screen_width as sw
+from pyray import get_screen_height as sh
 from pyray import TraceLogLevel as tr_log_lvl
 from pyray import KeyboardKey as kek
 from typing import Any
@@ -38,6 +40,14 @@ class Display_config:
         }
 
         self.texture_pack: str = TEXTURES_PACK["DEFAULT"]
+        if pr.is_window_fullscreen():
+            self.cur_res: str = "fullscreen"
+        elif sw() == 1920 and sh() == 1080:
+            self.cur_res = "1080p"
+        elif sw() == 1280 and sh() == 720:
+            self.cur_res = "720p"
+        else:
+            self.cur_res = "fullscreen"
 
 
 class App:
